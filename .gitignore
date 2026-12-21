@@ -1,0 +1,6 @@
+/inspection/
+/.git-init-sandbox/
+/node_modules/
+/test-results/
+/playwright-report/
+/*.zip
