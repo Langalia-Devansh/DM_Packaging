@@ -36,7 +36,12 @@ export async function prepareBillShare(bill: Record<string,any>, shop: Record<st
       jsPDF:{unit:"mm",format:"a4",orientation:"portrait" as const},
       pagebreak:{mode:["css","legacy"],avoid:["tr",".summary","footer"]}
     };
-    const blob=await html2pdf().set(options).from(doc.body).outputPdf("blob") as Blob;
+    // html2pdf moves its clone into the parent document. Carry the invoice's
+    // stylesheet with it; otherwise the PDF loses the table and logo sizing.
+    const source=doc.createElement("div");
+    for(const style of doc.querySelectorAll("style")) source.append(style.cloneNode(true));
+    source.append(doc.querySelector(".sheet")!.cloneNode(true));
+    const blob=await html2pdf().set(options).from(source).outputPdf("blob") as Blob;
     if(!dialog.isConnected) return;
     const file=new File([blob],"DM-Packaging-Bill-"+String(bill.invoiceNo || number)+".pdf",{type:"application/pdf"});
     status.textContent=t("PDF ડાઉનલોડ કરીને WhatsApp માં જોડો")+" · "+phone;
