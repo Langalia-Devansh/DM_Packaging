@@ -5,3 +5,9 @@
 /test-results/
 /playwright-report/
 /*.zip
+/build/
+/dist/
+/.env
+/.local/
+
+/backups/
