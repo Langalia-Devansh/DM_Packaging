@@ -16,8 +16,8 @@ import { NestFactory } from "@nestjs/core";
 import express, { type Request } from "express";
 import session from "express-session";
 import pgSession from "connect-pg-simple";
-import { Pool } from "pg";
-import bcrypt from "bcryptjs";
+import { pool } from "./database.js";
+import { passwords } from "./passwords.js";
 import { rateLimit } from "express-rate-limit";
 
 import { emptyShop, merge, validate, visible, type User } from "./model.js";
@@ -29,7 +29,8 @@ declare module "express-session" {
     version?: number;
   }
 }
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export { pool };
+const bcrypt = passwords(pool);
 const production = process.env.NODE_ENV === "production";
 export function goodPassword(p: unknown): p is string {
   return typeof p === "string" && p.length >= 4 && Buffer.byteLength(p) <= 72;

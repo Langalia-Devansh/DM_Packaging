@@ -1,0 +1,26 @@
+{
+  "name": "dm-packaging-inventory",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "alias": {
+    "class-validator": "./cloudflare/unused-feature.mjs",
+    "class-transformer": "./cloudflare/unused-feature.mjs",
+    "@nestjs/microservices": "./cloudflare/unused-feature.mjs",
+    "@nestjs/microservices/microservices-module.js": "./cloudflare/unused-feature.mjs",
+    "@nestjs/websockets/socket-module.js": "./cloudflare/unused-feature.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "TRUST_PROXY": "1",
+    "DB_PASSWORD_HASHING": "1",
+    "ALLOWED_EMAILS": "sonidevansh784@gmail.com"
+  }
+}

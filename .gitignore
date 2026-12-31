@@ -13,3 +13,5 @@
 /backups/
 /.netlify/
 /output/
+/.wrangler/
+/.dev.vars
