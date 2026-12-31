@@ -2787,7 +2787,9 @@ export function mountShop(initial, notify) {
       const { revision: latest } = await request("revision");
       if (latest > revision) {
         if (
-          !$("home").classList.contains("hidden") &&
+          ["home", "sections", "stockAllPanel"].some(id =>
+            $(id)?.getClientRects().length
+          ) &&
           !saleDraftItems.length &&
           !$("sCustomer").value &&
           !pendingPurchaseItems.length
@@ -2808,7 +2810,7 @@ export function mountShop(initial, notify) {
       refreshing = false;
     }
   }
-  const timer = setInterval(checkLatest, 5000);
+  const timer = setInterval(checkLatest, 30_000);
   window.addEventListener("focus", checkLatest);
 
   Object.assign(handlers, {
