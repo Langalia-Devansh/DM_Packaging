@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { handler } from "../netlify/functions/api.mjs";
+import api from "../netlify/functions/api.mjs";
 import { pool } from "../build/server/app.js";
 
 assert.equal(new URL(process.env.DATABASE_URL).pathname, "/dm_packaging_qa");
@@ -16,6 +16,10 @@ try {
     if (await fetch(url).then(r => r.ok).catch(() => false)) break;
     await new Promise(resolve => setTimeout(resolve, 250));
   }
+  const handler = async event => {
+    const response = await api(new Request(url + event.path, { method: event.httpMethod, headers: event.headers, body: event.body }), { ip: "127.0.0.1" });
+    return { statusCode: response.status, body: await response.text(), cookie: response.headers.get("set-cookie") };
+  };
   const login = await handler({
     path: "/.netlify/functions/api/v1/login", httpMethod: "POST",
     headers: { "content-type": "application/json", "x-dm-request": "1", "x-forwarded-proto": "https" },
@@ -23,7 +27,7 @@ try {
     requestContext: { identity: { sourceIp: "127.0.0.1" } },
   }, {});
   assert.equal(login.statusCode, 200);
-  const cookie = login.multiValueHeaders["set-cookie"][0].split(";")[0];
+  const cookie = login.cookie.split(";")[0];
   const call = (path, body) => handler({
     path: "/api/v1/" + path, httpMethod: body ? "POST" : "GET",
     headers: { cookie, "content-type": "application/json", "x-dm-request": "1" },
