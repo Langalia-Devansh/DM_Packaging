@@ -13,11 +13,10 @@ async function initialize() {
 
 export default {
   async fetch(request) {
-    if (!env.ALLOWED_EMAILS) return new Response("Private deployment is being configured", { status: 503 });
     // Access supplies this identity only after it has authenticated the request.
     // The Worker will remain unrouted until its Access policy is configured.
     const email = request.headers.get("Cf-Access-Authenticated-User-Email");
-    if (!email || !env.ALLOWED_EMAILS.split(",").includes(email.toLowerCase())) {
+    if (env.ACCESS_REQUIRED !== "0" && (!email || !env.ALLOWED_EMAILS?.split(",").includes(email.toLowerCase()))) {
       return new Response("Access denied", { status: 403 });
     }
     const url = new URL(request.url);
