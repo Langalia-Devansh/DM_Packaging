@@ -2,6 +2,18 @@ import { handlers } from "../workflows";
 export function ArtisanScreen() {
   return (
     <section id={"artisan"} className={"tab hidden"}>
+      <div className="panel">
+        <h3>બંચમાંથી પેકેટ બનાવો</h3>
+        <div className="mini-grid">
+          <label className="field">કારીગરનું નામ<input id="packingName" /></label>
+          <label className="field">બંચનો સ્ટોક<select id="packingStock" /></label>
+          <label className="field">આપેલા બંચ<input id="packingBunches" type="number" min="1" step="1" /></label>
+          <label className="field">એક બંચમાં નંગ<input id="packingPieces" type="number" min="1" step="1" placeholder="1000" /></label>
+          <label className="field">એક પેકેટમાં નંગ<input id="packingSize" type="number" min="1" step="1" placeholder="100" /></label>
+          <label className="field">પેકેટ દીઠ મજૂરી<input id="packingRate" type="number" min="0" step="0.01" /></label>
+        </div>
+        <button onClick={()=>handlers.issuePacking()}>બંચ કારીગરને આપો</button>
+      </div>
       <div className={"panel"}>
         <h3>{"કારીગર / બહાર કામ માટે માલ આપ્યો"}</h3>
         <div className={"notice"}>

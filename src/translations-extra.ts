@@ -1,5 +1,15 @@
 // Gujarati source | Hindi | English. Kept separate from business data.
 const rows = `
+બંચમાંથી પેકેટ બનાવો|बंच से पैकेट बनाएँ|Pack bunches into packets
+બંચનો સ્ટોક|बंच का स्टॉक|Bunch stock item
+આપેલા બંચ|दिए गए बंच|Bunches issued
+એક બંચમાં નંગ|प्रति बंच नग|Pieces per bunch
+એક પેકેટમાં નંગ|प्रति पैकेट नग|Pieces per packet
+પેકેટ દીઠ મજૂરી|प्रति पैकेट मजदूरी|Labour per packet
+બંચ કારીગરને આપો|कारीगर को बंच दें|Issue bunches to artisan
+મળેલા પેકેટ|प्राप्त पैकेट|Packets received
+બાકી પેકેટ|बाकी पैकेट|Packets pending
+પેકેટ સ્ટોકમાં લો|पैकेट स्टॉक में लें|Receive packets into stock
 એડવાન્સ ક્રેડિટ|अग्रिम जमा|Advance credit
 એડવાન્સમાંથી એડજસ્ટ|अग्रिम से समायोजित|Applied from advance
 બાકી એડવાન્સ ક્રેડિટ|शेष अग्रिम जमा|Remaining advance credit

@@ -2195,6 +2195,12 @@ export function mountShop(initial, notify) {
         )
         .join(""));
     if ([...el.options].some((o) => o.value === keep)) el.value = keep;
+    const packing = $("packingStock");
+    if (packing) {
+      const previous = packing.value;
+      packing.replaceChildren(new Option("—",""), ...db.stock.map(s=>new Option(s.name+" · "+s.size+" · "+s.qty+" "+(s.unit||""),s.id)));
+      packing.value = previous;
+    }
   }
   function updateLossPreview() {
     let o = Math.max(0, Number($("lossOrdered")?.value || 0)),
@@ -2426,6 +2432,26 @@ export function mountShop(initial, notify) {
       $("jobPreview").textContent = !hasJobFigures ? "" :
         `વપરાયેલો માલ: ${Math.max(0, issued - returned)} · કુલ મજૂરી: ${money(labor)} · બાકી મજૂરી: ${money(Math.max(0, labor - paid))}`;
   }
+  async function issuePacking() {
+    await command("artisans.pack", {name:$("packingName").value,stockId:$("packingStock").value,
+      bunches:$("packingBunches").value,piecesPerBunch:$("packingPieces").value,piecesPerPacket:$("packingSize").value,laborRate:$("packingRate").value});
+    for (const id of ["packingName","packingStock","packingBunches","packingPieces","packingSize","packingRate"]) $(id).value="";
+    $("artisanList").scrollIntoView({block:"start"});
+  }
+  async function receivePackets(id) {
+    const job=db.artisanJobs.find(j=>j.id===id);
+    const qty=prompt(translate("મળેલા પેકેટ"),String(job.expected-job.output));
+    if(qty!==null) await command("artisans.receivePackets",{id,qty});
+  }
+  function packingHistory(job) {
+    const pending=job.expected-job.output;
+    return `<div class="record-card"><b>${esc(job.name)} · ${esc(job.product)} · ${esc(job.size)}</b>
+      <div>આપેલા બંચ: ${job.issued} × ${job.piecesPerBunch} · એક પેકેટમાં નંગ: ${job.piecesPerPacket}</div>
+      <div>મળેલા પેકેટ: ${job.output} / ${job.expected} · બાકી પેકેટ: ${pending}</div>
+      ${job.receipts.map(r=>`<div class="small">${new Date(r.date).toLocaleDateString("en-IN")} · મળેલા પેકેટ: ${r.qty}</div>`).join("")}
+      ${pending ? `<button onclick="receivePackets('${job.id}')">પેકેટ સ્ટોકમાં લો</button>` : ""}
+      ${job.laborDue ? `<button class="secondary" onclick="recordArtisanPayment('${job.id}')">મજૂરીની ચુકવણી નોંધો · ${money(job.laborDue)}</button>` : ""}</div>`;
+  }
   async function saveArtisanJob() {
     let name = $("jobName").value.trim(),
       phone = $("jobPhone").value.trim(),
@@ -2523,7 +2549,7 @@ export function mountShop(initial, notify) {
         .slice()
         .reverse()
         .map(
-          (x) =>
+          (x) => x.kind === "packing" ? packingHistory(x) :
             `<div class="record-card"><div class="row"><b>${esc(x.name)}</b><span class="small">${new Date(x.date).toLocaleDateString("en-IN")}</span></div><div class="small">મોબાઇલ: ${esc(x.phone || "-")} · સરનામું: ${esc(x.address || "-")}</div><div>${esc(x.work)}</div>${x.product ? `<div class="small">વસ્તુ: ${esc(x.product)} · સાઇઝ: ${esc(x.size)} · આપેલો: ${x.issued} · પરત: ${x.returned} · વપરાયેલો: ${x.used} ${esc(x.unit)}</div>` : ""}<div class="small">તૈયાર: ${x.output} · મજૂરી દર: ${money(x.laborRate)} · કુલ મજૂરી: ${money(x.laborTotal)} · જમા: ${money(x.laborPaid)}</div><b style="color:${x.laborDue > 0 ? "#b42318" : "#16794b"}">બાકી મજૂરી: ${money(x.laborDue)}</b>${x.laborDue > 0 ? `<button class="secondary" style="display:block;margin-top:7px" onclick="recordArtisanPayment('${x.id}')">મજૂરીની ચુકવણી નોંધો</button>` : ""}</div>`,
         )
         .join("") || '<div class="small">હજુ કોઈ કારીગરના કામની નોંધ નથી.</div>');
@@ -2892,6 +2918,8 @@ export function mountShop(initial, notify) {
     editPurchaseLossReceived,
     updateJobPreview,
     saveArtisanJob,
+    issuePacking,
+    receivePackets,
     recordArtisanPayment,
     renderArtisanJobs,
     appLang,

@@ -11,6 +11,26 @@ function fixture() {
   return data;
 }
 const sale={customer:"Customer",items:[{stockId:"sku",qty:2,rate:90}],specialDiscountMode:"percent",specialDiscountValue:10,cashPaid:62};
+test("artisan bunch issue and partial packet receipts conserve inventory and labour",()=>{
+  const input={name:"Artisan",stockId:"sku",bunches:1,piecesPerBunch:1000,piecesPerPacket:100,laborRate:2};
+  for(const patch of [{bunches:11},{piecesPerPacket:99},{bunches:0.5}])
+    assert.throws(()=>executeCommand(fixture(),owner,"artisans.pack",{...input,...patch}));
+  let data=executeCommand(fixture(),owner,"artisans.pack",input).data;
+  const id=data.artisanJobs[0].id;
+  assert.equal(data.stock[0].qty,9);
+  assert.equal(data.stock.length,1);
+  data=executeCommand(data,owner,"artisans.receivePackets",{id,qty:4}).data;
+  assert.equal(data.stock[1].qty,4);
+  assert.equal(data.artisanJobs[0].laborDue,8);
+  assert.throws(()=>executeCommand(data,owner,"artisans.receivePackets",{id,qty:7}));
+  data=executeCommand(data,owner,"artisans.receivePackets",{id,qty:6}).data;
+  assert.equal(data.stock.length,2);
+  assert.equal(data.stock[1].qty,10);
+  assert.equal(data.stock[1].buyPrice,6);
+  assert.equal(data.artisanJobs[0].output,10);
+  assert.equal(data.artisanJobs[0].receipts.length,2);
+  assert.throws(()=>executeCommand(data,owner,"artisans.receivePackets",{id,qty:1}));
+});
 test("new invoices snapshot previous dues without adding them to turnover or stock",()=>{
   let data=executeCommand(fixture(),owner,"sales.create",sale).data;
   data=executeCommand(data,owner,"sales.create",sale).data;

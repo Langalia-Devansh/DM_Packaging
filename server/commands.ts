@@ -250,6 +250,34 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
       if (type==="purchases.remove") db.purchaseLosses=db.purchaseLosses.filter(r=>r.id!==row.id);
       break;
     }
+    case "artisans.pack": {
+      const stock=find(db.stock,p.stockId), name=required(p.name);
+      const issued=number(p.bunches,true), pieces=number(p.piecesPerBunch,true), pack=number(p.piecesPerPacket,true);
+      const totalPieces=issued*pieces;
+      if (![issued,pieces,pack,totalPieces].every(Number.isSafeInteger) || totalPieces % pack !== 0)
+        fail("Enter whole quantities that make complete packets");
+      if (stock.qty<issued) fail("Not enough bunches in stock");
+      stock.qty-=issued;
+      db.artisanJobs.push({id:randomUUID(),kind:"packing",name,date:now,stockId:stock.id,product:stock.name,size:stock.size,
+        issued,piecesPerBunch:pieces,piecesPerPacket:pack,expected:totalPieces/pack,output:0,receipts:[],
+        packetCost:Number(stock.buyPrice||0)*pack/pieces,laborRate:number(p.laborRate),laborTotal:0,laborPaid:0,laborDue:0});
+      break;
+    }
+    case "artisans.receivePackets": {
+      const job=find(db.artisanJobs,p.id), qty=number(p.qty,true);
+      if(job.kind!=="packing" || !Number.isSafeInteger(qty) || qty>job.expected-job.output)
+        fail("Quantity exceeds pending packets or is not a whole number");
+      const product=job.product+" ("+job.piecesPerPacket+" pcs/packet)";
+      const existing=db.stock.find(s=>s.id===job.packetStockId) || db.stock.find(s=>same(s.name,product)&&same(s.size,job.size));
+      if(existing && (existing.id===job.stockId || existing.unit!=="પેકેટ")) fail("Finished stock has a conflicting unit");
+      const packet=receive(db,{stockId:existing?.id,product,size:job.size,unit:"પેકેટ"},qty,job.packetCost+job.laborRate);
+      job.packetStockId=packet.id;
+      job.output+=qty;
+      job.receipts.push({qty,date:now});
+      job.laborTotal=money(job.output*job.laborRate);
+      job.laborDue=money(job.laborTotal-job.laborPaid);
+      break;
+    }
     case "artisans.create": {
       const name=required(p.name),work=required(p.work),issued=number(p.issued),returned=number(p.returned),output=number(p.output),laborRate=number(p.laborRate),laborPaid=number(p.laborPaid);
       const stock=db.stock.find(s=>s.id===p.stockId),laborTotal=money(output*laborRate);
