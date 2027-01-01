@@ -13,7 +13,7 @@ export function customerStatement(customer:Row,sales:Row[],shop:Row) {
     <div className="invoice-meta">{t("તારીખ")}: {new Date().toLocaleDateString("en-IN")}</div>
     <section className="customer"><b>{customer.name}</b><div>{customer.phone}</div><div>{[customer.address,customer.village,customer.taluka,customer.district].filter(Boolean).join(", ")}</div></section>
     <table><thead><tr><th>{t("બિલ નંબર")}</th><th>{t("તારીખ")}</th><th>{t("કુલ બિલ")}</th><th>{t("ચૂકવેલ")}</th><th>{t("બાકી રકમ")}</th></tr></thead><tbody>{bills.map(b=><tr key={b.id}><td>{String(b.invoiceNo).padStart(4,"0")}</td><td>{new Date(b.date).toLocaleDateString("en-IN")}</td><td className="num">{amount(b.total)}</td><td className="num">{amount(b.paidAmount)}</td><td className="num">{amount(Math.max(0,b.total-(b.paidAmount||0)))}</td></tr>)}</tbody></table>
-    <section className="summary"><div><span>{t("કુલ બિલ")}</span><b>{amount(total)}</b></div><div><span>{t("ચૂકવેલ")}</span><b>{amount(paid)}</b></div><div><span>{t("ઉપલબ્ધ જમા રકમ")}</span><b>{amount(customer.creditBalance||0)}</b></div><div className="balance"><span>{t("ખાતાની કુલ બાકી")}</span><b>{amount(due)}</b></div></section>
+    <section className="summary"><div><span>{t("કુલ બિલ")}</span><b>{amount(total)}</b></div><div><span>{t("ચૂકવેલ")}</span><b>{amount(paid)}</b></div><div><span>{t("બાકી એડવાન્સ ક્રેડિટ")}</span><b>{amount(customer.creditBalance||0)}</b></div><div className="balance"><span>{t("ખાતાની કુલ બાકી")}</span><b>{amount(due)}</b></div></section>
     <footer>{t("આપના વિશ્વાસ બદલ આભાર")}</footer>
   </main>);
   return {title:t("ખાતાનું નિવેદન"),html:template.html.replace(/<body>[\s\S]*<\/body>/,()=>"<body>"+markup+"</body>")};

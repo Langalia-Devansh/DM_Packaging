@@ -21,6 +21,29 @@ test("new invoices snapshot previous dues without adding them to turnover or sto
   assert.equal(data.sales[0].previousAccountDue,0);
   assert.equal(data.sales[1].availableAccountCredit,0);
 });
+test("excess payment becomes credit, future invoice uses it once, cancellation restores it",()=>{
+  let data=executeCommand(fixture(),owner,"customers.save",{name:"Customer"}).data;
+  data=executeCommand(data,owner,"payments.customer",{name:"Customer",amount:300,method:"UPI"}).data;
+  assert.equal(data.customers[0].creditBalance,300);
+  assert.equal(data.accountEntries.reduce((sum,e)=>sum+e.amount,0),300);
+  data=executeCommand(data,owner,"sales.create",{...sale,cashPaid:0}).data;
+  assert.equal(data.sales[0].creditApplied,162);
+  assert.equal(data.sales[0].creditRemaining,138);
+  assert.equal(data.customers[0].creditBalance,138);
+  assert.equal(data.accountEntries.reduce((sum,e)=>sum+e.amount,0),300);
+  const billId=data.sales[0].id;
+  data=executeCommand(data,owner,"sales.cancel",{id:billId}).data;
+  assert.equal(data.customers[0].creditBalance,300);
+  assert.equal(data.stock[0].qty,10);
+});
+test("customer payment first settles old bills and stores only the excess as credit",()=>{
+  let data=executeCommand(fixture(),owner,"sales.create",{...sale,cashPaid:0}).data;
+  const next=executeCommand(data,owner,"payments.customer",{name:"Customer",amount:200,method:"Cash"});
+  assert.equal(next.result.creditAdded,38);
+  assert.equal(next.data.customers[0].creditBalance,38);
+  assert.equal(next.data.sales[0].paidAmount,162);
+  assert.equal(next.data.accountEntries.reduce((sum,e)=>sum+e.amount,0),200);
+});
 test("server derives sale amounts, hidden costs, inventory, balances and payment ledger",()=>{
   const {data,result}=executeCommand(fixture(),sales,"sales.create",{...sale,total:1,costTotal:0,by:"forged"});
   const bill=data.sales[0];

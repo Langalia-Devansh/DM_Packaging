@@ -656,7 +656,7 @@ export function mountShop(initial, notify) {
             key = safeKey(c.name);
           return `<div class="customer-summary"><div style="min-width:0;flex:1;display:flex;align-items:center;gap:9px">${c.photo ? `<img src="${c.photo}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:50%">` : `<div style="width:42px;height:42px;border-radius:50%;background:var(--secondary);display:grid;place-items:center">👤</div>`}<div><button class="name-link" onclick="toggleCustomerLedger('${key}')">${esc(c.name)}</button><div class="small">${esc(c.phone || "મોબાઇલ નંબર નથી")} · ${bills.length} બિલ</div></div></div><button class="secondary" style="white-space:nowrap;padding:8px 10px" onclick="toggleCustomerLedger('${key}')">${due > 0 ? "બાકી " + money(due) : "જમા / ચૂકવેલ " + money(paid)}　${isOpen ? "▲" : "▼"}</button></div>${
             isOpen
-              ? `<div class="ledger"><div class="row"><div><div class="small">કુલ ખરીદી</div><b>${money(bills.reduce((a, b) => a + Number(b.total || 0), 0))}</b></div><div><div class="small">કુલ જમા</div><b style="color:#16794b">${money(paid)}</b></div><div><div class="small">હાલ બાકી</div><b style="color:${due > 0 ? "#b42318" : "#16794b"}">${money(due)}</b></div></div><div class="small" style="margin-top:8px">${[c.address, c.village, c.taluka, c.district].filter(Boolean).map(esc).join(" · ")}</div>${c.notes ? `<div class="small">નોંધ: ${esc(c.notes)}</div>` : ""}<div class="actions"><button class="secondary" onclick="openCustomerProfileForm('${key}')">પ્રોફાઇલ / વિગતો બદલો</button></div><details class="compact-extra"><summary>📷 ગ્રાહકનો ફોટો / વિઝિટિંગ કાર્ડ ઉમેરો અથવા જુઓ</summary><div class="field"><label>ગ્રાહકનો ફોટો</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','photo',this)"></div>${c.photo ? `<img src="${c.photo}" alt="ગ્રાહકનો ફોટો" style="width:100%;max-width:180px;border-radius:10px" onclick="openSavedPhoto('${key}','photo')"><button class="secondary" onclick="openSavedPhoto('${key}','photo')">ફોટો મોટો જુઓ</button>` : '<div class="small">હજુ ફોટો ઉમેર્યો નથી.</div>'}<div class="field"><label>દુકાન / ગ્રાહકનું વિઝિટિંગ કાર્ડ</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','visitingCard',this)"></div>${c.visitingCard ? `<img src="${c.visitingCard}" alt="વિઝિટિંગ કાર્ડ" style="width:100%;max-width:260px;border-radius:10px" onclick="openSavedPhoto('${key}','visitingCard')"><button class="secondary" onclick="openSavedPhoto('${key}','visitingCard')">કાર્ડ મોટું જુઓ</button>` : '<div class="small">હજુ વિઝિટિંગ કાર્ડ ઉમેર્યું નથી.</div>'}</details><div class="actions"><button class="secondary" onclick="recordCustomerPayment('${key}')">＋ કુલ બાકીમાંથી પેમેન્ટ જમા કરો</button><button class="secondary" onclick="sendDueWhatsApp('${key}')">ખાતાનું PDF / WhatsApp / પ્રિન્ટ</button></div><b style="display:block;margin-top:12px">ખરીદી અને પેમેન્ટનો ઇતિહાસ</b>${
+              ? `<div class="ledger"><div class="row"><div><div class="small">કુલ ખરીદી</div><b>${money(bills.reduce((a, b) => a + Number(b.total || 0), 0))}</b></div><div><div class="small">કુલ જમા</div><b style="color:#16794b">${money(paid)}</b></div><div><div class="small">હાલ બાકી</div><b style="color:${due > 0 ? "#b42318" : "#16794b"}">${money(due)}</b></div><div><div class="small">એડવાન્સ ક્રેડિટ</div><b>${money(c.creditBalance || 0)}</b></div></div><div class="small" style="margin-top:8px">${[c.address, c.village, c.taluka, c.district].filter(Boolean).map(esc).join(" · ")}</div>${c.notes ? `<div class="small">નોંધ: ${esc(c.notes)}</div>` : ""}<div class="actions"><button class="secondary" onclick="openCustomerProfileForm('${key}')">પ્રોફાઇલ / વિગતો બદલો</button></div><details class="compact-extra"><summary>📷 ગ્રાહકનો ફોટો / વિઝિટિંગ કાર્ડ ઉમેરો અથવા જુઓ</summary><div class="field"><label>ગ્રાહકનો ફોટો</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','photo',this)"></div>${c.photo ? `<img src="${c.photo}" alt="ગ્રાહકનો ફોટો" style="width:100%;max-width:180px;border-radius:10px" onclick="openSavedPhoto('${key}','photo')"><button class="secondary" onclick="openSavedPhoto('${key}','photo')">ફોટો મોટો જુઓ</button>` : '<div class="small">હજુ ફોટો ઉમેર્યો નથી.</div>'}<div class="field"><label>દુકાન / ગ્રાહકનું વિઝિટિંગ કાર્ડ</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','visitingCard',this)"></div>${c.visitingCard ? `<img src="${c.visitingCard}" alt="વિઝિટિંગ કાર્ડ" style="width:100%;max-width:260px;border-radius:10px" onclick="openSavedPhoto('${key}','visitingCard')"><button class="secondary" onclick="openSavedPhoto('${key}','visitingCard')">કાર્ડ મોટું જુઓ</button>` : '<div class="small">હજુ વિઝિટિંગ કાર્ડ ઉમેર્યું નથી.</div>'}</details><div class="actions"><button class="secondary" onclick="recordCustomerPayment('${key}')">＋ કુલ બાકીમાંથી પેમેન્ટ જમા કરો</button><button class="secondary" onclick="sendDueWhatsApp('${key}')">ખાતાનું PDF / WhatsApp / પ્રિન્ટ</button></div><b style="display:block;margin-top:12px">ખરીદી અને પેમેન્ટનો ઇતિહાસ</b>${
                   bills
                     .map((b) => {
                       let its = b.items || [
@@ -811,7 +811,7 @@ export function mountShop(initial, notify) {
     );
     if (raw === null) return;
     let amount = Number(raw);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > due) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       alert("યોગ્ય રકમ દાખલ કરો.");
       return;
     }
@@ -948,22 +948,19 @@ export function mountShop(initial, notify) {
             Number(s.total) > Number(s.paidAmount || 0),
         )
         .sort((a, b) => new Date(a.date) - new Date(b.date));
-    if (!bills.length) {
-      alert("આ ગ્રાહકની કોઈ બાકી રકમ નથી.");
-      return;
-    }
+    if (!c) return;
     let due = bills.reduce(
         (a, b) => a + Math.max(0, Number(b.total) - Number(b.paidAmount || 0)),
         0,
       ),
       raw = prompt(
-        `ગ્રાહક ${name}\\nકુલ બાકી રકમ: ${money(due)}\\n\\nઆજે કેટલી રકમ જમા મળી?\\nરકમ જૂનામાં જૂના બિલથી આપમેળે એડજસ્ટ થશે.`,
+        `ગ્રાહક ${name}\\nકુલ બાકી રકમ: ${money(due)}\\n\\nઆજે કેટલી રકમ જમા મળી?\\nવધારાની રકમ એડવાન્સ ક્રેડિટ તરીકે રહેશે.`,
         String(due),
       );
     if (raw === null) return;
     let amount = Number(raw);
     if (!Number.isFinite(amount) || amount <= 0 || amount > due) {
-      alert("યોગ્ય રકમ દાખલ કરો. જમા રકમ કુલ બાકી કરતાં વધુ ન હોવી જોઈએ.");
+      alert("યોગ્ય રકમ દાખલ કરો.");
       return;
     }
     let method = prompt(
@@ -984,9 +981,9 @@ export function mountShop(initial, notify) {
       return;
     }
     const receipt = await command("payments.customer", {name,amount,method:methods[method]});
-    const {receiptNo,date:now,newDue,allocations} = receipt;
+    const {receiptNo,date:now,newDue,newCredit,creditAdded,allocations} = receipt;
     alert(
-      `ગ્રાહકની જમા રકમ નોંધાઈ ગઈ.\\nજમા: ${money(amount)}\\nહવે કુલ બાકી: ${money(newDue)}\\n\\nરકમ જૂનામાં જૂના બિલથી એડજસ્ટ થઈ છે.`,
+      `ગ્રાહકની જમા રકમ નોંધાઈ ગઈ.\\nજમા: ${money(amount)}\\nહવે કુલ બાકી: ${money(newDue)}\\nએડવાન્સ ક્રેડિટ: ${money(newCredit)}`,
     );
     if (confirm("આ કુલ પેમેન્ટની પહોંચ WhatsApp અથવા PDF/પ્રિન્ટ માટે બનાવવી છે?"))
       showCustomerPaymentReceipt(name, {
@@ -995,6 +992,7 @@ export function mountShop(initial, notify) {
         amount,
         oldDue: due,
         newDue,
+        newCredit, creditAdded,
         allocations,
       });
   }
@@ -1003,7 +1001,7 @@ export function mountShop(initial, notify) {
       db.customers.find(
         (x) => (x.name || "").toLowerCase() === name.toLowerCase(),
       ) || {};
-    return `DM PACKAGING\\nજમા રકમની પહોંચ / PAYMENT RECEIPT\\nપહોંચ નં.: ${data.receiptNo}\\nતારીખ: ${new Date(data.date).toLocaleString("en-IN")}\\nગ્રાહક: ${name}\\nમોબાઇલ: ${c.phone || "-"}\\n\\nઅગાઉની કુલ બાકી: ${money(data.oldDue)}\\nઆજે જમા થયેલ: ${money(data.amount)}\\nહવે બાકી: ${money(data.newDue)}\\n\\nબિલ મુજબ એડજસ્ટમેન્ટ (જૂનામાં જૂનું પહેલાં):\\n${data.allocations.map((x) => "બિલ #" + x.billNo + ": જમા " + money(x.amount) + " · બાકી " + money(x.remaining)).join("\\n")}\\n\\nઆભાર.\\n${db.shop.name || "DM PACKAGING"}${db.shop.phone ? " · " + db.shop.phone : ""}`;
+    return `DM PACKAGING\\nજમા રકમની પહોંચ / PAYMENT RECEIPT\\nપહોંચ નં.: ${data.receiptNo}\\nતારીખ: ${new Date(data.date).toLocaleString("en-IN")}\\nગ્રાહક: ${name}\\nમોબાઇલ: ${c.phone || "-"}\\n\\nઅગાઉની કુલ બાકી: ${money(data.oldDue)}\\nઆજે જમા થયેલ: ${money(data.amount)}\\nહવે બાકી: ${money(data.newDue)}\\nએડવાન્સ ક્રેડિટ: ${money(data.newCredit)}\\n\\nબિલ મુજબ એડજસ્ટમેન્ટ (જૂનામાં જૂનું પહેલાં):\\n${data.allocations.map((x) => "બિલ #" + x.billNo + ": જમા " + money(x.amount) + " · બાકી " + money(x.remaining)).join("\\n")}\\n\\nઆભાર.\\n${db.shop.name || "DM PACKAGING"}${db.shop.phone ? " · " + db.shop.phone : ""}`;
   }
   function showCustomerPaymentReceipt(name, data) {
     let choice = prompt(
@@ -1047,7 +1045,7 @@ export function mountShop(initial, notify) {
       )
       .join("");
     w.document.write(
-      `<!doctype html><html lang="gu"><meta charset="utf-8"><title>Payment Receipt</title><style>@page{size:A5 portrait;margin:10mm}body{font-family:Arial,'Noto Sans Gujarati',sans-serif;color:#18232b}.sheet{border:1px solid #b68b35;padding:18px}.shop{text-align:center;font-size:24px;font-weight:bold;color:#153b50}.title{text-align:center;font-size:17px;font-weight:bold;margin:18px;color:#9b7022}.line{margin:9px 0}.amount{font-size:22px;font-weight:bold;text-align:center;color:#16794b;margin:20px}table{width:100%;border-collapse:collapse;margin-top:15px}td,th{border:1px solid #ccc;padding:8px;text-align:left}.foot{text-align:right;margin-top:30px}</style><div class="sheet"><div class="shop">${esc(db.shop.name || "DM PACKAGING")}</div><div class="title">જમા રકમની પહોંચ · PAYMENT RECEIPT</div><div class="line">પહોંચ નં.: ${esc(data.receiptNo)}　 તારીખ: ${new Date(data.date).toLocaleDateString("en-IN")}</div><div class="line">ગ્રાહક: <b>${esc(name)}</b>　 મોબાઇલ: ${esc(c.phone || "-")}</div><div class="line">અગાઉની કુલ બાકી: <b>${money(data.oldDue)}</b></div><div class="amount">આજે જમા: ${money(data.amount)}</div><div class="amount">હવે કુલ બાકી: ${money(data.newDue)}</div><b>બિલ મુજબ એડજસ્ટમેન્ટ (જૂનામાં જૂનું પહેલાં)</b><table><tr><th>બિલ</th><th>જમા</th><th>બાકી</th></tr>${lines}</table><div class="foot">ગ્રાહકની સહી __________　 દુકાનની સહી __________</div></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></html>`,
+      `<!doctype html><html lang="gu"><meta charset="utf-8"><title>Payment Receipt</title><style>@page{size:A5 portrait;margin:10mm}body{font-family:Arial,'Noto Sans Gujarati',sans-serif;color:#18232b}.sheet{border:1px solid #b68b35;padding:18px}.shop{text-align:center;font-size:24px;font-weight:bold;color:#153b50}.title{text-align:center;font-size:17px;font-weight:bold;margin:18px;color:#9b7022}.line{margin:9px 0}.amount{font-size:22px;font-weight:bold;text-align:center;color:#16794b;margin:20px}table{width:100%;border-collapse:collapse;margin-top:15px}td,th{border:1px solid #ccc;padding:8px;text-align:left}.foot{text-align:right;margin-top:30px}</style><div class="sheet"><div class="shop">${esc(db.shop.name || "DM PACKAGING")}</div><div class="title">જમા રકમની પહોંચ · PAYMENT RECEIPT</div><div class="line">પહોંચ નં.: ${esc(data.receiptNo)}　 તારીખ: ${new Date(data.date).toLocaleDateString("en-IN")}</div><div class="line">ગ્રાહક: <b>${esc(name)}</b>　 મોબાઇલ: ${esc(c.phone || "-")}</div><div class="line">અગાઉની કુલ બાકી: <b>${money(data.oldDue)}</b></div><div class="amount">આજે જમા: ${money(data.amount)}</div><div class="amount">હવે કુલ બાકી: ${money(data.newDue)}</div><div class="amount">એડવાન્સ ક્રેડિટ: ${money(data.newCredit)}</div><b>બિલ મુજબ એડજસ્ટમેન્ટ (જૂનામાં જૂનું પહેલાં)</b><table><tr><th>બિલ</th><th>જમા</th><th>બાકી</th></tr>${lines}</table><div class="foot">ગ્રાહકની સહી __________　 દુકાનની સહી __________</div></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></html>`,
     );
     w.document.close();
   }

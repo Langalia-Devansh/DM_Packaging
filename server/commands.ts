@@ -39,13 +39,13 @@ function receive(db: Shop, item: Row, amount: number, rate: number) {
   stock.unit = item.unit || stock.unit;
   return stock;
 }
-function payment(db: Shop, bill: Row, amount: number, payMethod: string, now: string, receiptNo: string, consolidated = false) {
+function payment(db: Shop, bill: Row, amount: number, payMethod: string, now: string, receiptNo: string, consolidated = false, fromCredit = false) {
   const p = { amount: money(amount), method: payMethod, date: now, receiptNo, ...(consolidated ? {consolidated: true} : {}) };
   bill.payments ||= [];
   bill.payments.push(p);
   bill.paidAmount = money(Number(bill.paidAmount || 0) + amount);
   bill.pay = bill.paidAmount >= bill.total ? "Paid" : bill.paidAmount > 0 ? "Partial" : "Credit";
-  db.accountEntries.push({id: randomUUID(), type: "income", head: "ગ્રાહક પાસેથી પેમેન્ટ", amount: p.amount, date: now.slice(0,10), note: "બિલ " + String(bill.invoiceNo || bill.id.slice(-8)) + " · " + bill.customer, channel: payMethod, source: "customer-payment", billId: bill.id});
+  if (!fromCredit) db.accountEntries.push({id: randomUUID(), type: "income", head: "ગ્રાહક પાસેથી પેમેન્ટ", amount: p.amount, date: now.slice(0,10), note: "બિલ " + String(bill.invoiceNo || bill.id.slice(-8)) + " · " + bill.customer, channel: payMethod, source: "customer-payment", billId: bill.id});
   return p;
 }
 
@@ -128,6 +128,13 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
       for (const key of ["phone","address","village","taluka","district"]) if (bill[key]) c[key] = bill[key];
       if (cash) payment(db,bill,cash,"Cash",now,"RC-"+randomUUID());
       if (online) payment(db,bill,online,method(p.onlineMode || "UPI"),now,"ON-"+randomUUID());
+      const creditUsed = money(Math.min(Number(c.creditBalance||0),Math.max(0,total-Number(bill.paidAmount||0))));
+      if (creditUsed) {
+        c.creditBalance = money(Number(c.creditBalance)-creditUsed);
+        bill.creditApplied = creditUsed;
+        payment(db,bill,creditUsed,"Advance credit",now,"AC-"+randomUUID(),false,true);
+      }
+      bill.creditRemaining = Number(c.creditBalance||0);
       result = {id:bill.id,total}; break;
     }
     case "sales.cancel": {
@@ -136,6 +143,8 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
         db.nextInvoiceNumber = Math.max(db.nextInvoiceNumber || 1, previous.invoiceNo + 1);
       }
       const bill = find(db.sales,p.id);
+      const customerAccount=db.customers.find(c=>same(c.name,bill.customer));
+      if (customerAccount && bill.creditApplied) customerAccount.creditBalance=money(Number(customerAccount.creditBalance||0)+Number(bill.creditApplied));
       for (const i of bill.items?.length ? bill.items : [bill]) {
         const stock = sku(db,i) || fail("Add the item back to stock before cancelling this bill");
         stock.qty = number(stock.qty) + number(i.qty,true);
@@ -153,7 +162,7 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
       const name = required(p.name), amount = number(p.amount,true), payMethod = method(p.method);
       const bills = db.sales.filter(b => same(b.customer,name) && b.total>(b.paidAmount||0)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
       const oldDue = money(bills.reduce((sum,b)=>sum+b.total-(b.paidAmount||0),0));
-      if (amount>oldDue) fail("Payment must not exceed the outstanding balance");
+      const customerAccount=db.customers.find(c=>same(c.name,name)) || fail("Customer account not found");
       let remaining = amount;
       const receiptNo = "CR-"+randomUUID(), allocations: Row[] = [];
       for (const bill of bills) {
@@ -163,7 +172,11 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
         allocations.push({billId:bill.id,billNo:String(bill.invoiceNo || db.sales.indexOf(bill)+1).padStart(4,"0"),amount:applied,remaining:money(bill.total-bill.paidAmount)});
         remaining = money(remaining-applied);
       }
-      result = {receiptNo,date:now,amount,oldDue,newDue:money(oldDue-amount),allocations}; break;
+      if (remaining) {
+        customerAccount.creditBalance=money(Number(customerAccount.creditBalance||0)+remaining);
+        db.accountEntries.push({id:randomUUID(),type:"income",head:"ગ્રાહકની એડવાન્સ જમા",amount:remaining,date:now.slice(0,10),note:name,channel:payMethod,source:"customer-advance",receiptNo});
+      }
+      result = {receiptNo,date:now,amount,oldDue,newDue:money(Math.max(0,oldDue-amount)),creditAdded:remaining,newCredit:Number(customerAccount.creditBalance||0),allocations}; break;
     }
     case "customers.save": {
       const name = required(p.name), old = db.customers.find(c => same(c.name,p.oldName));

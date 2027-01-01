@@ -79,6 +79,9 @@ export function validate(input: unknown): Shop {
   for (const row of data.stock)
     if (!Number.isFinite(Number(row.qty)) || Number(row.qty) < 0)
       throw new BadRequestException("Invalid stock quantity");
+  for (const customer of data.customers)
+    if (customer.creditBalance !== undefined && (!Number.isFinite(Number(customer.creditBalance)) || Number(customer.creditBalance)<0))
+      throw new BadRequestException("Invalid customer credit");
   if (data.nextInvoiceNumber !== undefined && (!Number.isSafeInteger(data.nextInvoiceNumber) || data.nextInvoiceNumber < 1))
     throw new BadRequestException("Invalid invoice number");
   for (const key of [

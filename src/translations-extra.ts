@@ -1,5 +1,8 @@
 // Gujarati source | Hindi | English. Kept separate from business data.
 const rows = `
+એડવાન્સ ક્રેડિટ|अग्रिम जमा|Advance credit
+એડવાન્સમાંથી એડજસ્ટ|अग्रिम से समायोजित|Applied from advance
+બાકી એડવાન્સ ક્રેડિટ|शेष अग्रिम जमा|Remaining advance credit
 ખાતાનું PDF / WhatsApp / પ્રિન્ટ|खाता PDF / WhatsApp / प्रिंट|Account PDF / WhatsApp / Print
 અન્ય બિલોની બાકી|अन्य बिलों का बकाया|Other invoices outstanding
 ઉપલબ્ધ જમા રકમ|उपलब्ध अग्रिम राशि|Available advance credit
