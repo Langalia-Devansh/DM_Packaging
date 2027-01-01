@@ -656,7 +656,7 @@ export function mountShop(initial, notify) {
             key = safeKey(c.name);
           return `<div class="customer-summary"><div style="min-width:0;flex:1;display:flex;align-items:center;gap:9px">${c.photo ? `<img src="${c.photo}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:50%">` : `<div style="width:42px;height:42px;border-radius:50%;background:var(--secondary);display:grid;place-items:center">👤</div>`}<div><button class="name-link" onclick="toggleCustomerLedger('${key}')">${esc(c.name)}</button><div class="small">${esc(c.phone || "મોબાઇલ નંબર નથી")} · ${bills.length} બિલ</div></div></div><button class="secondary" style="white-space:nowrap;padding:8px 10px" onclick="toggleCustomerLedger('${key}')">${due > 0 ? "બાકી " + money(due) : "જમા / ચૂકવેલ " + money(paid)}　${isOpen ? "▲" : "▼"}</button></div>${
             isOpen
-              ? `<div class="ledger"><div class="row"><div><div class="small">કુલ ખરીદી</div><b>${money(bills.reduce((a, b) => a + Number(b.total || 0), 0))}</b></div><div><div class="small">કુલ જમા</div><b style="color:#16794b">${money(paid)}</b></div><div><div class="small">હાલ બાકી</div><b style="color:${due > 0 ? "#b42318" : "#16794b"}">${money(due)}</b></div></div><div class="small" style="margin-top:8px">${[c.address, c.village, c.taluka, c.district].filter(Boolean).map(esc).join(" · ")}</div>${c.notes ? `<div class="small">નોંધ: ${esc(c.notes)}</div>` : ""}<div class="actions"><button class="secondary" onclick="openCustomerProfileForm('${key}')">પ્રોફાઇલ / વિગતો બદલો</button></div><details class="compact-extra"><summary>📷 ગ્રાહકનો ફોટો / વિઝિટિંગ કાર્ડ ઉમેરો અથવા જુઓ</summary><div class="field"><label>ગ્રાહકનો ફોટો</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','photo',this)"></div>${c.photo ? `<img src="${c.photo}" alt="ગ્રાહકનો ફોટો" style="width:100%;max-width:180px;border-radius:10px" onclick="openSavedPhoto('${key}','photo')"><button class="secondary" onclick="openSavedPhoto('${key}','photo')">ફોટો મોટો જુઓ</button>` : '<div class="small">હજુ ફોટો ઉમેર્યો નથી.</div>'}<div class="field"><label>દુકાન / ગ્રાહકનું વિઝિટિંગ કાર્ડ</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','visitingCard',this)"></div>${c.visitingCard ? `<img src="${c.visitingCard}" alt="વિઝિટિંગ કાર્ડ" style="width:100%;max-width:260px;border-radius:10px" onclick="openSavedPhoto('${key}','visitingCard')"><button class="secondary" onclick="openSavedPhoto('${key}','visitingCard')">કાર્ડ મોટું જુઓ</button>` : '<div class="small">હજુ વિઝિટિંગ કાર્ડ ઉમેર્યું નથી.</div>'}</details><div class="actions"><button class="secondary" onclick="recordCustomerPayment('${key}')">＋ કુલ બાકીમાંથી પેમેન્ટ જમા કરો</button><button class="secondary" onclick="sendDueWhatsApp('${key}')">WhatsApp કુલ બાકી મોકલો</button></div><b style="display:block;margin-top:12px">ખરીદી અને પેમેન્ટનો ઇતિહાસ</b>${
+              ? `<div class="ledger"><div class="row"><div><div class="small">કુલ ખરીદી</div><b>${money(bills.reduce((a, b) => a + Number(b.total || 0), 0))}</b></div><div><div class="small">કુલ જમા</div><b style="color:#16794b">${money(paid)}</b></div><div><div class="small">હાલ બાકી</div><b style="color:${due > 0 ? "#b42318" : "#16794b"}">${money(due)}</b></div></div><div class="small" style="margin-top:8px">${[c.address, c.village, c.taluka, c.district].filter(Boolean).map(esc).join(" · ")}</div>${c.notes ? `<div class="small">નોંધ: ${esc(c.notes)}</div>` : ""}<div class="actions"><button class="secondary" onclick="openCustomerProfileForm('${key}')">પ્રોફાઇલ / વિગતો બદલો</button></div><details class="compact-extra"><summary>📷 ગ્રાહકનો ફોટો / વિઝિટિંગ કાર્ડ ઉમેરો અથવા જુઓ</summary><div class="field"><label>ગ્રાહકનો ફોટો</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','photo',this)"></div>${c.photo ? `<img src="${c.photo}" alt="ગ્રાહકનો ફોટો" style="width:100%;max-width:180px;border-radius:10px" onclick="openSavedPhoto('${key}','photo')"><button class="secondary" onclick="openSavedPhoto('${key}','photo')">ફોટો મોટો જુઓ</button>` : '<div class="small">હજુ ફોટો ઉમેર્યો નથી.</div>'}<div class="field"><label>દુકાન / ગ્રાહકનું વિઝિટિંગ કાર્ડ</label><input type="file" accept="image/*" onchange="setCustomerPhoto('${key}','visitingCard',this)"></div>${c.visitingCard ? `<img src="${c.visitingCard}" alt="વિઝિટિંગ કાર્ડ" style="width:100%;max-width:260px;border-radius:10px" onclick="openSavedPhoto('${key}','visitingCard')"><button class="secondary" onclick="openSavedPhoto('${key}','visitingCard')">કાર્ડ મોટું જુઓ</button>` : '<div class="small">હજુ વિઝિટિંગ કાર્ડ ઉમેર્યું નથી.</div>'}</details><div class="actions"><button class="secondary" onclick="recordCustomerPayment('${key}')">＋ કુલ બાકીમાંથી પેમેન્ટ જમા કરો</button><button class="secondary" onclick="sendDueWhatsApp('${key}')">ખાતાનું PDF / WhatsApp / પ્રિન્ટ</button></div><b style="display:block;margin-top:12px">ખરીદી અને પેમેન્ટનો ઇતિહાસ</b>${
                   bills
                     .map((b) => {
                       let its = b.items || [
@@ -1051,41 +1051,16 @@ export function mountShop(initial, notify) {
     );
     w.document.close();
   }
-  function sendDueWhatsApp(encoded) {
-    let name = decodeURIComponent(encoded),
-      c = db.customers.find((x) => x.name.toLowerCase() === name.toLowerCase()),
-      bills = db.sales.filter(
-        (s) =>
-          (s.customer || "").toLowerCase() === name.toLowerCase() &&
-          Number(s.total) > Number(s.paidAmount || 0),
-      );
-    if (!c || !c.phone) {
-      alert("આ ગ્રાહકનો મોબાઇલ નંબર ઉપલબ્ધ નથી.");
-      return;
-    }
-    let due = bills.reduce(
-      (a, b) => a + Number(b.total) - Number(b.paidAmount || 0),
-      0,
-    );
-    if (due <= 0) {
-      alert("આ ગ્રાહકની કોઈ બાકી રકમ નથી.");
-      return;
-    }
-    let lines = bills.map(
-      (b) =>
-        "બિલ #" +
-        invoiceNumber(b) +
-        ": કુલ " +
-        money(b.total) +
-        ", મળેલ " +
-        money(b.paidAmount || 0) +
-        ", બાકી " +
-        money(b.total - b.paidAmount),
-    );
-    let msg = `નમસ્તે ${c.name},\n\nDM PACKAGING તરફથી આપને નમ્ર યાદ અપાવીએ છીએ કે આપની કુલ બાકી રકમ ${money(due)} છે.\n${lines.join("\n")}\n\nકૃપા કરીને અનુકૂળ સમયે બાકી રકમ ચૂકવશો. આભાર.\n${db.shop.name || "DM PACKAGING"}${db.shop.phone ? " · " + db.shop.phone : ""}`;
-    let phone = String(c.phone).replace(/\D/g, "");
-    if (phone.length === 10) phone = "91" + phone;
-    window.open("https://wa.me/" + phone + "?text=" + safeKey(msg), "_blank");
+  async function sendDueWhatsApp(encoded) {
+    const name=decodeURIComponent(encoded);
+    const customer=db.customers.find(c=>c.name.trim().toLowerCase()===name.trim().toLowerCase());
+    if(!customer) return;
+    const {customerStatement}=await import("./statement");
+    const {prepareDocumentShare}=await import("./share-bill");
+    let phone=String(customer.phone||"").replace(/\D/g,"");
+    if(phone.length===10) phone="91"+phone;
+    if(!/^[1-9]\d{7,14}$/.test(phone)) phone="";
+    await prepareDocumentShare(customerStatement(customer,db.sales,db.shop),"DM-Packaging-Statement.pdf",phone);
   }
   async function saveShopDetails() {
     const shop = Object.fromEntries(

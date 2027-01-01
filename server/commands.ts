@@ -120,6 +120,8 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
       db.nextInvoiceNumber = invoiceNo+1;
       const cost = money(items.reduce((sum: number, i: Row) => sum+i.costTotal, 0));
       const bill: Row = {id:randomUUID(), invoiceNo, customer, phone:text(p.phone), address:text(p.address), village:text(p.village), taluka:text(p.taluka), district:text(p.district), collectedBy:text(p.collectedBy), items, product:items[0].product, size:items[0].size, qty:items[0].qty, rate:items[0].rate, total, subtotal, specialDiscountMode, specialDiscountValue:value, specialDiscountAmount:discount, previousDueAdded:previousDue, discountTotal:money(discount+items.reduce((sum: number,i: Row)=>sum+i.discountTotal,0)), costTotal:cost, profitTotal:money(total-previousDue-cost), pay:total===0?"Paid":"Credit", paidAmount:0, payments:[],date:now,by:user.username};
+      bill.previousAccountDue = money(db.sales.filter(b => same(b.customer,customer)).reduce((sum,b)=>sum+Math.max(0,Number(b.total)-Number(b.paidAmount||0)),0));
+      bill.availableAccountCredit = Number(db.customers.find(c=>same(c.name,customer))?.creditBalance || 0);
       db.sales.push(bill);
       let c = db.customers.find(c => same(c.name, customer));
       if (!c) { c = {name:customer,due:0}; db.customers.push(c); }

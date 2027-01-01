@@ -11,6 +11,16 @@ function fixture() {
   return data;
 }
 const sale={customer:"Customer",items:[{stockId:"sku",qty:2,rate:90}],specialDiscountMode:"percent",specialDiscountValue:10,cashPaid:62};
+test("new invoices snapshot previous dues without adding them to turnover or stock",()=>{
+  let data=executeCommand(fixture(),owner,"sales.create",sale).data;
+  data=executeCommand(data,owner,"sales.create",sale).data;
+  assert.equal(data.sales[1].previousAccountDue,100);
+  assert.equal(data.sales[1].total,162);
+  assert.equal(data.customers[0].due,200);
+  assert.equal(data.stock[0].qty,6);
+  assert.equal(data.sales[0].previousAccountDue,0);
+  assert.equal(data.sales[1].availableAccountCredit,0);
+});
 test("server derives sale amounts, hidden costs, inventory, balances and payment ledger",()=>{
   const {data,result}=executeCommand(fixture(),sales,"sales.create",{...sale,total:1,costTotal:0,by:"forged"});
   const bill=data.sales[0];

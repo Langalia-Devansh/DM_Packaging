@@ -1,5 +1,12 @@
 // Gujarati source | Hindi | English. Kept separate from business data.
 const rows = `
+ખાતાનું PDF / WhatsApp / પ્રિન્ટ|खाता PDF / WhatsApp / प्रिंट|Account PDF / WhatsApp / Print
+અન્ય બિલોની બાકી|अन्य बिलों का बकाया|Other invoices outstanding
+ઉપલબ્ધ જમા રકમ|उपलब्ध अग्रिम राशि|Available advance credit
+ખાતાની કુલ બાકી|खाते का कुल बकाया|Total account outstanding
+ખાતાનું નિવેદન|खाते का विवरण|Account statement
+બિલ તારીખે ખાતાની સ્થિતિ|बिल की तारीख पर खाते की स्थिति|Account position on invoice date
+
 આવક–જાવક / ખર્ચ|आय और खर्च|Income & expenses
 આવક–જાવક / ખર્ચ હિસાબ|आय और खर्च का हिसाब|Income & expense accounts
 ચા-નાસ્તો, સ્ટેશનરી, લાઇટ બિલ, ભાડું અને અન્ય આવક-ખર્ચનો અલગ હિસાબ અહીં રાખો.|चाय, स्टेशनरी, बिजली, किराया और अन्य आय व खर्च यहाँ दर्ज करें।|Track refreshments, stationery, electricity, rent and other income or expenses here.

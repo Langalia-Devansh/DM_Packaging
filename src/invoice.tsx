@@ -26,6 +26,12 @@ export function customerInvoice(bill: Row, shop: Row, fallbackNumber: number) {
       <div className="grand"><span>{t("કુલ બિલ")}</span><b>{amount(bill.total)}</b></div>
       <div><span>{t("ચૂકવેલ")}</span><b>{amount(paid)}</b></div>
       <div className="balance"><span>{t("બાકી રકમ")}</span><b>{amount(due)}</b></div>
+      {bill.previousAccountDue !== undefined && <>
+        <div><small>{t("બિલ તારીખે ખાતાની સ્થિતિ")}</small></div>
+        <div><span>{t("અન્ય બિલોની બાકી")}</span><b>{amount(bill.previousAccountDue)}</b></div>
+        <div><span>{t("ઉપલબ્ધ જમા રકમ")}</span><b>{amount(bill.availableAccountCredit)}</b></div>
+        <div className="balance"><span>{t("ખાતાની કુલ બાકી")}</span><b>{amount(Number(bill.previousAccountDue)+due)}</b></div>
+      </>}
     </section>
     <footer>{t("આપના વિશ્વાસ બદલ આભાર")}.</footer>
   </main>);
