@@ -6,7 +6,11 @@ export function ArtisanScreen() {
         <h3>બંચમાંથી પેકેટ બનાવો</h3>
         <div className="mini-grid">
           <label className="field">કારીગરનું નામ<input id="packingName" /></label>
-          <label className="field">બંચનો સ્ટોક<select id="packingStock" /></label>
+          <div className="field">
+            <label htmlFor="packingStockSearch">બંચનો સ્ટોક શોધો</label>
+            <input id="packingStockSearch" type="search" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onInput={()=>handlers.refreshJobStockOptions()} />
+            <select id="packingStock" aria-label="બંચનો સ્ટોક" />
+          </div>
           <label className="field">આપેલા બંચ<input id="packingBunches" type="number" min="1" step="1" /></label>
           <label className="field">એક બંચમાં નંગ<input id="packingPieces" type="number" min="1" step="1" placeholder="1000" /></label>
           <label className="field">એક પેકેટમાં નંગ<input id="packingSize" type="number" min="1" step="1" placeholder="100" /></label>
@@ -44,6 +48,7 @@ export function ArtisanScreen() {
         </div>
         <div className={"field"}>
           <label>{"વસ્તુ / સાઇઝ (સ્ટોકમાંથી)"}</label>
+          <input id="jobStockSearch" type="search" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onInput={()=>handlers.refreshJobStockOptions()} />
           <select id={"jobStock"}></select>
         </div>
         <div className={"mini-grid"}>

@@ -2183,23 +2183,25 @@ export function mountShop(initial, notify) {
   }
 
   function refreshJobStockOptions() {
-    let el = $("jobStock");
-    if (!el) return;
-    let keep = el.value;
-    renderView(el, 
-      '<option value="">સ્ટોક પસંદ કરો (વૈકલ્પિક)</option>' +
-      db.stock
-        .map(
-          (st) =>
-            `<option value="${st.id}">${esc(st.name)} · ${esc(st.size || "")} · ઉપલબ્ધ ${st.qty} ${esc(st.unit || "નંગ")}</option>`,
-        )
-        .join(""));
-    if ([...el.options].some((o) => o.value === keep)) el.value = keep;
-    const packing = $("packingStock");
-    if (packing) {
-      const previous = packing.value;
-      packing.replaceChildren(new Option("—",""), ...db.stock.map(s=>new Option(s.name+" · "+s.size+" · "+s.qty+" "+(s.unit||""),s.id)));
-      packing.value = previous;
+    for (const [selectId, searchId, placeholder] of [
+      ["jobStock", "jobStockSearch", "સ્ટોક પસંદ કરો (વૈકલ્પિક)"],
+      ["packingStock", "packingStockSearch", "બંચ પસંદ કરો"],
+    ]) {
+      const select = $(selectId);
+      if (!select) continue;
+      const selected = select.value;
+      const query = ($(searchId)?.value || "").trim().toLocaleLowerCase();
+      const matches = db.stock.filter(stock =>
+        (stock.name+" "+stock.size+" "+(stock.barcode||"")).toLocaleLowerCase().includes(query) || stock.id === selected
+      );
+      select.replaceChildren(
+        new Option(matches.length ? placeholder : "કોઈ વસ્તુ મળી નથી", ""),
+        ...matches.map(stock => new Option(
+          stock.name+" · "+stock.size+" · ઉપલબ્ધ "+stock.qty+" "+(stock.unit||"નંગ"),
+          stock.id
+        ))
+      );
+      select.value = matches.some(stock => stock.id === selected) ? selected : "";
     }
   }
   function updateLossPreview() {

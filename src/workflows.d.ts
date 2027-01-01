@@ -33,6 +33,7 @@ export const handlers: {
   savePurchaseLoss(): void;
   saveArtisanJob(): void;
   issuePacking(): void;
+  refreshJobStockOptions(): void;
   saveShopDetails(): void;
   togglePasswordVisibility(inputId: string, button: HTMLButtonElement): void;
   changeMyPassword(): void;

@@ -1,5 +1,9 @@
 // Gujarati source | Hindi | English. Kept separate from business data.
 const rows = `
+બંચનો સ્ટોક શોધો|बंच का स्टॉक खोजें|Search bunch stock
+વસ્તુ અથવા સાઇઝ શોધો|वस्तु या आकार खोजें|Search item or size
+બંચ પસંદ કરો|बंच चुनें|Select bunch
+કોઈ વસ્તુ મળી નથી|कोई वस्तु नहीं मिली|No items found
 બંચમાંથી પેકેટ બનાવો|बंच से पैकेट बनाएँ|Pack bunches into packets
 બંચનો સ્ટોક|बंच का स्टॉक|Bunch stock item
 આપેલા બંચ|दिए गए बंच|Bunches issued
