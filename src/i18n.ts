@@ -21,7 +21,7 @@ export function setLanguage(value: string) {
 }
 export function translate(text: string, lang = getLanguage()): string {
   const entry = catalog[text.trim()];
-  if (entry) return text.replace(text.trim(), lang === "gu" ? (entry.gu ?? text.trim()) : entry[lang]);
+  if (entry) return text.replace(text.trim(), lang === "gu" ? (entry.gu ?? text.trim()) : (entry[lang] ?? text.trim()));
   if (lang === "gu") return text.replace(englishPattern, phrase => catalog[phrase].gu ?? phrase);
   // Translate complete Gujarati phrases within numeric summaries, never partial words.
   const source = lang === "hi" ? text.replace(englishPattern, phrase => catalog[phrase].hi) : text;

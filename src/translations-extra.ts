@@ -1,5 +1,19 @@
 // Gujarati source | Hindi | English. Kept separate from business data.
 const rows = `
+કારીગર અથવા વસ્તુ શોધો|कारीगर या वस्तु खोजें|Search artisan or item
+કામનો PDF|काम का PDF|Work history PDF
+નવું પેકેટનું કામ|नया पैकेट कार्य|New packet job
+૧૦૦ નંગના પેકેટ બનાવો|100 नग के पैकेट बनाएँ|Make packets of 100 pieces
+આપેલો જથ્થો (સ્ટોકના એકમમાં)|दी गई मात्रा (स्टॉक इकाई में)|Quantity issued in stock units
+સ્ટોકના એક એકમમાં નંગ|प्रति स्टॉक इकाई नग|Pieces per stock unit
+માલ કારીગરને આપો|कारीगर को माल दें|Issue goods to artisan
+અન્ય કામની નોંધ|अन्य कार्य की प्रविष्टि|Other work entry
+આપેલો જથ્થો|दी गई मात्रा|Quantity issued
+કુલ નંગ|कुल नग|Total pieces
+નોંધ સુધારો|प्रविष्टि सुधारें|Edit entry
+નોંધ રદ કરો|प्रविष्टि रद्द करें|Clear entry
+નોંધ રદ કરીને સ્ટોક પરત ગોઠવવો છે?|प्रविष्टि रद्द करके स्टॉक समायोजित करें?|Clear this entry and reverse its stock movements?
+PDF / WhatsApp શેર કરો|PDF / WhatsApp साझा करें|Share PDF / WhatsApp
 બંચનો સ્ટોક શોધો|बंच का स्टॉक खोजें|Search bunch stock
 વસ્તુ અથવા સાઇઝ શોધો|वस्तु या आकार खोजें|Search item or size
 બંચ પસંદ કરો|बंच चुनें|Select bunch

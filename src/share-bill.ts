@@ -56,9 +56,6 @@ export async function prepareDocumentShare(documentData: {html:string;title:stri
       link.href=url;link.download=file.name;link.click();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
     };
-    const whatsapp=document.createElement("button");
-    whatsapp.textContent=t("WhatsApp ખોલો");
-    whatsapp.onclick=()=>window.open("https://wa.me/"+phone,"_blank","noopener,noreferrer");
     const print=document.createElement("button");
     print.textContent=t("પ્રિન્ટ / PDF");
     print.onclick=()=>{
@@ -67,12 +64,17 @@ export async function prepareDocumentShare(documentData: {html:string;title:stri
       setTimeout(()=>URL.revokeObjectURL(url),60000);
     };
     actions.prepend(download,print);
-    if(phone) actions.prepend(whatsapp);
-    if(navigator.canShare?.({files:[file]})){
+    {
       const share=document.createElement("button");
-      share.textContent=t("PDF શેર કરો");
+      share.textContent=t("PDF / WhatsApp શેર કરો");
       share.onclick=async()=>{
-        try{await navigator.share({files:[file],title:file.name});}
+        try{
+          if(navigator.canShare?.({files:[file]})) await navigator.share({files:[file],title:file.name});
+          else {
+            download.click();
+            if(phone) window.open("https://wa.me/"+phone,"_blank","noopener,noreferrer");
+          }
+        }
         catch(error){if((error as Error).name!=="AbortError")status.textContent=t("PDF ડાઉનલોડ કરીને WhatsApp માં જોડો")+" · "+phone;}
       };
       actions.prepend(share);

@@ -250,6 +250,35 @@ export function executeCommand(current: Shop, user: User, type: string, input: u
       if (type==="purchases.remove") db.purchaseLosses=db.purchaseLosses.filter(r=>r.id!==row.id);
       break;
     }
+    case "artisans.correct": {
+      const job=find(db.artisanJobs,p.id);
+      if(job.cancelled) fail("This entry has already been cleared");
+      const remove=p.remove===true;
+      const issued=remove?0:number(p.issued), output=remove?0:number(p.output);
+      const returned=remove?0:number(p.returned ?? job.returned ?? 0);
+      const rate=remove?0:number(p.laborRate ?? job.laborRate);
+      if(returned>issued) fail("Returned quantity exceeds issued quantity");
+      if(job.kind==="packing" && (!Number.isSafeInteger(issued)||!Number.isSafeInteger(output)||issued*job.piecesPerBunch%job.piecesPerPacket || output>issued*job.piecesPerBunch/job.piecesPerPacket))
+        fail("Enter valid whole packet quantities");
+      if(!remove && output*rate<job.laborPaid) fail("Total labour cannot be lower than recorded payments");
+      const source=db.stock.find(s=>s.id===job.stockId);
+      const sourceDelta=Number(job.issued)-Number(job.returned||0)-issued+returned;
+      if(sourceDelta && !source) fail("Restore the original stock item before correcting this entry");
+      if(source && source.qty+sourceDelta<0) fail("Insufficient source stock for this correction");
+      if(job.kind==="packing" && output!==job.output) {
+        const packet=db.stock.find(s=>s.id===job.packetStockId);
+        const delta=output-job.output;
+        if(!packet || packet.qty+delta<0) fail("Finished packets have already been used. Restore them before correcting this entry");
+        packet!.qty+=delta;
+      }
+      if(source) source.qty+=sourceDelta;
+      job.corrections ||= [];
+      job.corrections.push({date:now,issued:job.issued,output:job.output,returned:job.returned||0,laborRate:job.laborRate,removed:remove});
+      Object.assign(job,{issued,output,returned,used:issued-returned,laborRate:rate,laborTotal:money(output*rate),laborDue:money(Math.max(0,output*rate-job.laborPaid)),cancelled:remove});
+      if(job.kind==="packing") job.expected=issued*job.piecesPerBunch/job.piecesPerPacket;
+      if(!remove && p.name) job.name=required(p.name);
+      break;
+    }
     case "artisans.pack": {
       const stock=find(db.stock,p.stockId), name=required(p.name);
       const issued=number(p.bunches,true), pieces=number(p.piecesPerBunch,true), pack=number(p.piecesPerPacket,true);

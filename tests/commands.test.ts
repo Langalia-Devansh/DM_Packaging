@@ -11,6 +11,21 @@ function fixture() {
   return data;
 }
 const sale={customer:"Customer",items:[{stockId:"sku",qty:2,rate:90}],specialDiscountMode:"percent",specialDiscountValue:10,cashPaid:62};
+test("artisan corrections reverse inventory and reject corrections after packets are sold",()=>{
+  let data=executeCommand(fixture(),owner,"artisans.pack",{name:"Test",stockId:"sku",bunches:1,piecesPerBunch:1000,piecesPerPacket:100,laborRate:2}).data;
+  const id=data.artisanJobs[0].id;
+  data=executeCommand(data,owner,"artisans.receivePackets",{id,qty:10}).data;
+  data=executeCommand(data,owner,"artisans.correct",{id,issued:1,output:8,laborRate:2}).data;
+  assert.equal(data.stock[1].qty,8);
+  assert.equal(data.artisanJobs[0].laborTotal,16);
+  const used=structuredClone(data);used.stock[1].qty=0;
+  assert.throws(()=>executeCommand(used,owner,"artisans.correct",{id,remove:true}));
+  data=executeCommand(data,owner,"artisans.correct",{id,remove:true}).data;
+  assert.equal(data.stock[0].qty,10);
+  assert.equal(data.stock[1].qty,0);
+  assert.equal(data.artisanJobs[0].cancelled,true);
+  assert.throws(()=>executeCommand(data,owner,"artisans.correct",{id,remove:true}));
+});
 test("artisan bunch issue and partial packet receipts conserve inventory and labour",()=>{
   const input={name:"Artisan",stockId:"sku",bunches:1,piecesPerBunch:1000,piecesPerPacket:100,laborRate:2};
   for(const patch of [{bunches:11},{piecesPerPacket:99},{bunches:0.5}])

@@ -3,21 +3,35 @@ export function ArtisanScreen() {
   return (
     <section id={"artisan"} className={"tab hidden"}>
       <div className="panel">
-        <h3>બંચમાંથી પેકેટ બનાવો</h3>
+        <h3>કારીગરોના કામનો ઇતિહાસ</h3>
+        <div className="actions">
+          <input id="artisanFilter" type="search" placeholder="કારીગર અથવા વસ્તુ શોધો" onInput={()=>handlers.renderArtisanJobs()} />
+          <button onClick={()=>handlers.artisanPdf()}>કામનો PDF</button>
+        </div>
+        <div id="artisanSummary" className="notice" />
+        <div id="artisanList" />
+      </div>
+      <details className="panel">
+        <summary>નવું પેકેટનું કામ</summary>
+      <div className="panel">
+        <h3>૧૦૦ નંગના પેકેટ બનાવો</h3>
         <div className="mini-grid">
           <label className="field">કારીગરનું નામ<input id="packingName" /></label>
           <div className="field">
-            <label htmlFor="packingStockSearch">બંચનો સ્ટોક શોધો</label>
-            <input id="packingStockSearch" type="search" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onInput={()=>handlers.refreshJobStockOptions()} />
-            <select id="packingStock" aria-label="બંચનો સ્ટોક" />
+            <label htmlFor="packingStockSearch">વસ્તુ / સાઇઝ (સ્ટોકમાંથી)</label>
+            <input id="packingStockSearch" list="packingOptions" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onChange={()=>handlers.chooseArtisanStock("packing")} />
+            <datalist id="packingOptions" />
+            <select id="packingStock" hidden aria-hidden="true" />
           </div>
-          <label className="field">આપેલા બંચ<input id="packingBunches" type="number" min="1" step="1" /></label>
-          <label className="field">એક બંચમાં નંગ<input id="packingPieces" type="number" min="1" step="1" placeholder="1000" /></label>
-          <label className="field">એક પેકેટમાં નંગ<input id="packingSize" type="number" min="1" step="1" placeholder="100" /></label>
+          <label className="field">આપેલો જથ્થો (સ્ટોકના એકમમાં)<input id="packingBunches" type="number" min="1" step="1" /></label>
+          <label className="field">સ્ટોકના એક એકમમાં નંગ<input id="packingPieces" type="number" min="1" step="1" /></label>
+          <input id="packingSize" type="hidden" value="100" readOnly />
           <label className="field">પેકેટ દીઠ મજૂરી<input id="packingRate" type="number" min="0" step="0.01" /></label>
         </div>
-        <button onClick={()=>handlers.issuePacking()}>બંચ કારીગરને આપો</button>
+        <button onClick={()=>handlers.issuePacking()}>માલ કારીગરને આપો</button>
       </div>
+      </details>
+      <details className="panel"><summary>અન્ય કામની નોંધ</summary>
       <div className={"panel"}>
         <h3>{"કારીગર / બહાર કામ માટે માલ આપ્યો"}</h3>
         <div className={"notice"}>
@@ -43,13 +57,13 @@ export function ArtisanScreen() {
           <label>{"કામની વિગત"}</label>
           <input
             id={"jobWork"}
-            placeholder={"ઉદાહરણ: પેકેટ બનાવવાનું / દુકાનનું કામ"}
           />
         </div>
         <div className={"field"}>
           <label>{"વસ્તુ / સાઇઝ (સ્ટોકમાંથી)"}</label>
-          <input id="jobStockSearch" type="search" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onInput={()=>handlers.refreshJobStockOptions()} />
-          <select id={"jobStock"}></select>
+          <input id="jobStockSearch" list="jobOptions" placeholder="વસ્તુ અથવા સાઇઝ શોધો" onChange={()=>handlers.chooseArtisanStock("job")} />
+          <datalist id="jobOptions" />
+          <select id="jobStock" hidden aria-hidden="true" />
         </div>
         <div className={"mini-grid"}>
           <div className={"field"}>
@@ -113,11 +127,7 @@ export function ArtisanScreen() {
           {"કામની વિગત સેવ કરો"}
         </button>
       </div>
-      <div className={"panel"}>
-        <h3>{"કારીગરોના કામનો ઇતિહાસ"}</h3>
-        <div id={"artisanSummary"} className={"notice"}></div>
-        <div id={"artisanList"}></div>
-      </div>
+      </details>
     </section>
   );
 }
